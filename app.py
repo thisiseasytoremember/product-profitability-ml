@@ -56,6 +56,31 @@ if uploaded_file is not None:
         lambda r: 0 if r["action"] == "Decommission" else int(r["pred_units"]), axis=1
     )
 
+    cluster_map = dict(zip(summary["product"], summary["cluster"]))
+    df["cluster"] = df["product"].map(cluster_map)
+
+    st.subheader("X-Y Cluster Graph (Units Sold vs. Profit)")
+    fig_c, ax_c = plt.subplots(figsize=(8, 4.5))
+    colors = {"A": "green", "B": "blue", "C": "red"}
+    for prod in ["A", "B", "C"]:
+        sub = df[df["product"] == prod]
+        if not sub.empty:
+            c_label = sub["cluster"].iloc[0]
+            ax_c.scatter(
+                sub["units_sold"],
+                sub["profit"],
+                label=f"Product {prod} — {c_label}",
+                color=colors.get(prod, "gray"),
+                alpha=0.75
+            )
+    ax_c.set_title("Product Clusters (Units Sold vs. Profit)")
+    ax_c.set_xlabel("Units Sold")
+    ax_c.set_ylabel("Profit")
+    ax_c.grid(True)
+    ax_c.legend()
+    plt.tight_layout()
+    st.pyplot(fig_c)
+
     st.subheader("Product Overview")
     selected_prod = st.radio(
         "Click a product to view detailed graphs & breakdown:",
